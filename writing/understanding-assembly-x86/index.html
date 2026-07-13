@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8DJJxFW8vN505eliIh+lSgPrsxBI8LYjuzcUYhM4Ddo=' 'sha256-NiwUcjGIFV/7EkCVL7j9bT/rl8+fpzqnzoewwWeQcUc='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding X86 Assembly For Reverse Engineering | Go Charan Kilaru</title>
+  <meta name="description" content="Understanding x86">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="https://5h4rk.me/writing/understanding-assembly-x86/">
+  <meta property="og:title" content="Understanding X86 Assembly For Reverse Engineering | Go Charan Kilaru">
+  <meta property="og:description" content="Understanding x86">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://5h4rk.me/writing/understanding-assembly-x86/">
+  <meta property="og:image" content="https://5h4rk.me/assets/img/hero-poster.jpg">
+  <meta property="og:site_name" content="Go Charan Kilaru">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // Resolve theme before first paint: stored choice wins, then OS preference.
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="nav__brand" href="/">Go Charan Kilaru</a>
+    <a class="nav__link" href="/projects/">Projects</a>
+    <a class="nav__link" href="/about/">About</a>
+    <a class="nav__link" href="/resume/">Resume</a>
+    <a class="nav__link" href="/writing/">Writing</a>
+    <a class="nav__cta" href="/contact/">Contact</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </nav>
+</div>
+
+<main>
+
+  <header class="hero" style="padding-bottom: 0;">
+    <div class="container">
+      <article class="post-header stack-16">
+        <p class="eyebrow">reverse engineering · <time datetime="2022-05-20">May 20, 2022</time></p>
+        <h1 style="font-size: var(--text-heading-lg); letter-spacing: var(--tracking-heading-lg);">Understanding X86 Assembly For Reverse Engineering</h1>
+        <p class="lead">Understanding x86</p>
+      </article>
+      <figure class="post-hero"><img src="/assets/img/blog/fotor-ai-2023060118457.png" alt="Understanding X86 Assembly For Reverse Engineering"></figure>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+<h2 id="introduction">Introduction</h2>
+<p>when I first decided to learn Binary exploitation and reverse Engineering the first suggetion I got from my mentors was to learn assembly language and honestly that was the best move I Did to learn RE.Understanding Assembly language make you feel every application out there is Open source <span class="emoji" data-emoji="wink">😉</span> .This blog is written in such a way even if you are absolute new to assembly you would be able to understand the topics discussed. we are going to learn from absolute 0 level but also I Recomand you to have basic understanding of Computer Architecture and Programing.</p>
+<p>By the end of the blog we would be able to understand and able to read the assembly code.</p>
+<p>note in this blog we are gonna discuss based on intel-32bit architecture.</p>
+<h3 id="what-is-assembly-language">What is Assembly language?</h3>
+<p>Assembly language is a low level programing language language that is intended to communicate directly with a computer’s hardware. Unlike machine language, which consists of binary and hexadecimal characters, assembly languages are designed to be readable by humans. Apart from this a few decades ago most of the softwares were written in assembly language. Sounds intresting right? if it dosent we arent friends xD.So, enough of intro lets now dig into some actual shit.</p>
+<h2 id="data-types">Data types.</h2>
+<p>Data types in a 32-Bit assembly are Bits,Bytes,Word,Dword What is a Bit? =&gt; this is a smallest data type among all of the above. what is a Byte? =&gt; A byte is 8 bits put together anything in between 0 to 255. what is a word? =&gt; A word is two bytes put together, which has an maximum value of 65535. what is a Dword? =&gt; as the name says its a 2word where D stand for double and has an maximum value of 4294967295.</p>
+<h3 id="registors">Registors</h3>
+<p>Registors plays most important role in world of computers. Registers are a type of computer memory used to quickly accept, store, and transfer data and instructions that are being used immediately by the CPU. These are prety fast but also very limited memory on the microprocessor.The problem is, there are only a few of them and some registers are not general purpose, meaning they can’t really be used for everything.</p>
+<p>According to Intel Architecture- 32bit there are 8 types of Genral pourpose registors. Obviously there are number-of registers apart from this but truley only 8 of them are genral purpose and these are most important as they are seen the most in the assembly out put of a program. these are:-</p>
+<p>EAX (Extended Accumulator Register) EBX (Extended Base Register) ECX (Extended Counter Register)<br />
+EDX (Extended Data Register)<br />
+ESI (Extended Source Index ) EDI (Extended Destination Index) EBP (Extended Base Pointer ) ESP (Extended Stack Pointer )</p>
+<p>In this EAX, EBX, ECX, and EDX are general purpose registers used for various operations and EBP and ESP are the Stack Base Pointer and the Stack Pointer. Together, these two create the Stack Frame.EDI and ESI are the Destination Index and Source Index registers and is used to deal with memory copying. All the general purpose registers are 32-bit size in Intel’s IA-32 architecture but depending on their origin and intended purpose, a subset of some of them can be referenced in assembly. here is the list</p>
+<pre><code>+--------+--------+-------+
+| 32-bit | 16-bit | 8-bit |
++--------+--------+-------+
+| EAX    | AX     | AH/AL |
++--------+--------+-------+
+| EBX    | BX     | BH/BL |
++--------+--------+-------+
+| ECX    | CX     | CH/CL |
++--------+--------+-------+
+| EDX    | DX     | DH/DL |
++--------+--------+-------+
+| ESI    | SI     |       |
++--------+--------+-------+
+| EDI    | DI     |       |
++--------+--------+-------+
+| EBP    | BP     |       |
++--------+--------+-------+
+| ESP    | SP     |       |
++--------+--------+-------+
+</code></pre>
+<h2 id="status-flags-registors">Status Flags registors</h2>
+<p>The Flag register is a Special Purpose Register. Depending upon the value of result after any arithmetic and logical operation the flag bits become set (1) or reset (0). The flags which we see the most are</p>
+<p>Z – zero flag, set when the result of the last operation is zero S – signed flag, set to determine if values should be intercepted as signed or unsigned O – overflow flag, set when the result of the last operation switches the most significant bit from either F to 0 or 0 to F. C – carry flag, set when the result of the last operation changes the most significant bit.</p>
+<h2 id="eip--registor">EIP- registor</h2>
+<p>This register plays an very important role EIP is an Extended Instruction Pointer which always contains the address of the next instruction to be executed. You cannot directly access or change the instruction pointer.However, instructions that control program flow, such as calls, jumps, loops, and interrupts, automatically change the instruction pointer.</p>
+<h2 id="instructions">Instructions</h2>
+<p>The instructions are usually part of an executable program, often stored as a computer file and executed on the processor. This is another vast topic to discuss I woud add the links at last for further references but a compiler does the work for you so you really dont need to care a lot about this during reversing(just my point of view).</p>
+<h2 id="arthematic-operations">Arthematic Operations</h2>
+<p>The IA-32 instruction set contains six instructions for arithmetic purposes. which Are ADD,SUB,DIV,MUL.IDIV,IMUL</p>
+<h3 id="add">ADD</h3>
+<p>This instruction basially adds the src value to Des and stores it in des. Syntax <code>add Destnation ,Src</code></p>
+<p>example :-</p>
+<p><code>add eax,9;</code></p>
+<p>in this 9 is addedd to eax and the value is stored in eax.</p>
+<h3 id="sub">Sub</h3>
+<p>this works simmilar to ADD instruction as in example it subtracts the 9 from eax and saves the value to eax.</p>
+<h3 id="div">DIV</h3>
+<p>DIV Operand - Divides the 64-bit value from EDX:EAX by the unsigned operand specified. The dividend is always eax and that is also were the result of the operation is stored. the rest of this stored in edx</p>
+<p>mov eax, 29 ; move the dividend into eax mov ecx, 2 ; move the divisor into ecx div ecx ; divide eax by ecx, this will result in eax containing 14 and edx containing the rest, which is 1</p>
+<p>for the code above we first moved the value 29 to eax and then moved 2 to ecx and then called the instraction which devides eax/ecx which is 29/2.</p>
+<h3 id="mulimul">MUL/IMUL</h3>
+<p>mul/imul (unsigned/signed) multiply either eax with a value, or they multiply two values and put them into a destination register or they multiply a register with a value.</p>
+<p>syntax mul value</p>
+<h3 id="bitwise-operations">Bitwise operations</h3>
+<p>In computer programming, a bitwise operation operates on a bit string, a bit array or a binary numeral (considered as a bit string) at the level of its individual bits. It is a fast and simple action, basic to the higher level arithmetic operations and directly supported by the processor. Most bitwise operations are presented as two-operand instructions where the result replaces one of the input operands.</p>
+<p>AND, syntax: and dest, src<br />
+OR, syntax: or dest, src XOR, syntax: xor dest, src NOT, syntax: not eax</p>
+<p>for this lets assume two values value1 and value2 and perform the operations for better understanding.</p>
+<pre><code>Value1: 10101010
+value2: 00101011
+after operation: </code></pre>
+<h4 id="case1-and-operation">Case1 And operation</h4>
+<p>The logical AND operator (&amp;&amp;) returns true if both operands are true and returns false otherwise. The operands are implicitly converted to type bool before evaluation, and the result is of type bool. Logical AND has left-to-right associativity. so the out put for AND would be 101010</p>
+<h4 id="case2-or-operation">Case2 OR operation</h4>
+<p>The logical OR operator returns the boolean value true if either or both operands is true and returns false otherwise. The operands are implicitly converted to type bool before evaluation, and the result is of type bool. Logical OR has left-to-right associativity. output for this would be 10101011</p>
+<h4 id="case3-xor">Case3 XOR</h4>
+<p>The bitwise XOR operator (^) returns a 1 in each bit position for which the corresponding bits of either but not both operands are 1s. Output for this is 10000001.</p>
+<h4 id="case4-not-operation">Case4 NOT operation</h4>
+<p>In Boolean algebra, the NOT operator is a Boolean operator that returns TRUE or 1 when the operand is FALSE or 0, and returns FALSE or 0 when the operand is TRUE or 1. output be 1010101.</p>
+<h2 id="branching-and-goto-instructions">Branching and Goto instructions</h2>
+<p>A jump instruction, like "jmp", just switches the CPU to executing a different piece of code. It's the assembly equivalent of "goto", but unlike goto, jumps are notconsidered shameful in assembly. found this amazing table from internet and this is how the jump instructions exactly work.</p>
+<pre><code>+-------------+---------------------------------------------------------+
+| Instruction | Useful to...                                            |
++-------------+---------------------------------------------------------+
+| jmp         | Always jump                                             |
++-------------+---------------------------------------------------------+
+| je          | Jump if cmp is equal                                    |
+|             |                                                         |
++-------------+---------------------------------------------------------+
+| jne         | Jump if cmp is not equal                                |
+|             |                                                         |
++-------------+---------------------------------------------------------+
+| jg          | Signed &gt;  (greater)                                     |
+|             |                                                         |
++-------------+---------------------------------------------------------+
+| jge         | Signed &gt;=                                               |
++-------------+---------------------------------------------------------+
+| jl          | Signed &lt;  (less than)                                   |
+|             |                                                         |
++-------------+---------------------------------------------------------+
+| jle         | Signed &lt;=                                               |
++-------------+---------------------------------------------------------+
+| ja          | Unsigned &gt;                                              |
+|             |                                                         |
++-------------+---------------------------------------------------------+
+| jae         | Unsigned &gt;=                                             |
+|             |                                                         |
++-------------+---------------------------------------------------------+
+| jb          | Unsigned &lt;      (below)                                 |
+|             |                                                         |
++-------------+---------------------------------------------------------+
+| jbe         | Unsigned &lt;=                                             |
+|             |                                                         |
++-------------+---------------------------------------------------------+
+| jecxz       | Jump if ecx is 0                                        |
+|             |                   (Seriously!?)                         |
++-------------+---------------------------------------------------------+
+| jc          | Jump if carry: used for unsigned             overflow,  |
+|             |              or multiprecision add                      |
++-------------+---------------------------------------------------------+
+| jo          | Jump if there was signed             overflow           |
++-------------+---------------------------------------------------------+
+</code></pre>
+<h2 id="call--ret">Call &amp; ret</h2>
+<p>Ok so we learned a lot on the way and this part is going to be most important among all and most of gets wrong at this during reversing. In assembly language, the call instruction handles passing the return address for you, and ret handles using that address to return back to where you called the function from. return value. The return value is the main method of transferring data back to the main program.Once the CALL instruction is hit, it will push the current Instruction Pointer to the stack (so that it the program can continue from where it left when the called function RETurns), and then it jumps to address of the called function.a ret instruction is called which uses the pushed values of rbp and rip (saved base and instruction pointers) it can continue execution right where it left off</p>
+<p>syntax: Call,syntax:callfunction</p>
+<h2 id="calling-conventions">Calling conventions</h2>
+<p>Calling conventions are a standardized method for functions to be implemented and called by the machine. A calling convention specifies the method that a compiler sets up to access a subroutine. In theory, code from any compiler can be interfaced together, so long as the functions all have the same calling conventions. In practice however, this is not always the case.</p>
+<p>there are a large number of calling conventions you can refer to <a href="https://en.wikibooks.org/wiki/X86_Disassembly/Calling_Conventions">calling-conventions</a> of more detail</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>I hope You learnt something out of this. thankyou for reading till the end.</p>
+
+      </div>
+      <p style="margin-top: var(--spacing-48);"><a class="link-arrow" href="/writing/">Back to writing</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__statement">Looking for a security engineer who can review the code, attack the product, and automate the fix? <a href="mailto:kilaru.gocharan@gmail.com">kilaru.gocharan@gmail.com</a></p>
+    <div class="footer__links">
+      <a href="https://www.linkedin.com/in/gocharan/">LinkedIn</a>
+      <a href="https://github.com/5h4rk-lab">GitHub</a>
+      <a href="/writing/">Writing</a>
+    </div>
+    <p class="footer__meta">Go Charan Kilaru — Security Engineer · Delaware, USA</p>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js"></script>
+</body>
+</html>

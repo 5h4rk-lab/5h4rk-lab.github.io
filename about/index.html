@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8DJJxFW8vN505eliIh+lSgPrsxBI8LYjuzcUYhM4Ddo=' 'sha256-NiwUcjGIFV/7EkCVL7j9bT/rl8+fpzqnzoewwWeQcUc='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Go Charan Kilaru, Security Engineer</title>
+  <meta name="description" content="Security engineer with an M.S. in Cybersecurity from the University of Delaware, Deloitte security experience, Ford-sponsored embedded security research, and GCP / CRTP / CEH certifications.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="https://5h4rk.me/about/">
+  <meta property="og:title" content="About — Go Charan Kilaru, Security Engineer">
+  <meta property="og:description" content="Security engineer with an M.S. in Cybersecurity from the University of Delaware, Deloitte security experience, Ford-sponsored embedded security research, and GCP / CRTP / CEH certifications.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://5h4rk.me/about/">
+  <meta property="og:image" content="https://5h4rk.me/assets/img/hero-poster.jpg">
+  <meta property="og:site_name" content="Go Charan Kilaru">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // Resolve theme before first paint: stored choice wins, then OS preference.
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="nav__brand" href="/">Go Charan Kilaru</a>
+    <a class="nav__link" href="/projects/">Projects</a>
+    <a class="nav__link" href="/about/">About</a>
+    <a class="nav__link" href="/resume/">Resume</a>
+    <a class="nav__link" href="/writing/">Writing</a>
+    <a class="nav__cta" href="/contact/">Contact</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </nav>
+</div>
+
+<main>
+
+  <header class="hero" style="padding-bottom: var(--spacing-32);">
+    <div class="container stack-24">
+      <h1 class="reveal is-visible">About</h1>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <div class="split" style="align-items: start;">
+        <div class="stack-24 prose reveal is-visible" style="max-width: 620px;">
+          <p class="lead">I'm Go Charan Kilaru, a security engineer focused on application and product security — web, APIs, source code review, and the DevSecOps pipelines that keep findings from coming back.</p>
+          <p>I finished my M.S. in Cybersecurity at the University of Delaware in May 2025 with a 3.96 GPA. Before graduate school I worked as a Security Analyst at Deloitte in Mumbai. At UD, my Ford-sponsored graduate research put me deep in embedded C firmware and EV/V2G protocol security — secure-firmware engineering that now backs up my application security work with systems-level depth.</p>
+          <p>Outside of work I'm an active bug bounty researcher on HackerOne and Bugcrowd, and I build open-source security tooling — <a href="https://github.com/5h4rk-lab/kspect">kspect</a> and <a href="https://github.com/5h4rk-lab/basilisk-llm">Basilisk</a> are the current flagships.</p>
+          <p>I'm targeting security engineer, cloud security / DevSecOps, and detection engineering roles. Open to sponsorship.</p>
+          <a class="btn btn--primary" href="mailto:kilaru.gocharan@gmail.com">Get in touch <span class="btn__arrow">→</span></a>
+        </div>
+
+        <div class="stack-32">
+          <div class="card stack-16 reveal is-visible">
+            <h3>Skills</h3>
+            <ul class="def-list">
+              <li><strong>Application security:</strong> web, API, source code review</li>
+              <li><strong>Offensive:</strong> red team, penetration testing, bug bounty</li>
+              <li><strong>AppSec tooling &amp; pipeline:</strong> SAST, DAST, DevSecOps / CI-CD security</li>
+              <li><strong>Cloud security:</strong> GCP, AWS</li>
+              <li><strong>Detection engineering</strong></li>
+              <li><strong>Languages &amp; systems:</strong> Go, Python, embedded C</li>
+              <li><strong>Supporting depth:</strong> automotive / EV &amp; V2G security (LIN-CP, CAN bus), SDR</li>
+            </ul>
+          </div>
+
+          <div class="pine stack-16 reveal" style="padding: var(--spacing-32);">
+            <p class="eyebrow">Certifications</p>
+            <ul class="def-list" style="border-color: rgba(255,255,255,0.2);">
+              <li style="border-color: rgba(255,255,255,0.25);"><strong style="color:#fff;">GCP Professional Cloud Security Engineer</strong></li>
+              <li style="border-color: rgba(255,255,255,0.25);"><strong style="color:#fff;">CRTP</strong> — Certified Red Team Professional</li>
+              <li style="border-color: rgba(255,255,255,0.25);"><strong style="color:#fff;">CEH</strong> — Certified Ethical Hacker</li>
+              <li style="border-color: rgba(255,255,255,0.25);"><strong style="color:#fff;">eJPT</strong> — eLearnSecurity Junior Penetration Tester</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__statement">Looking for a security engineer who can review the code, attack the product, and automate the fix? <a href="mailto:kilaru.gocharan@gmail.com">kilaru.gocharan@gmail.com</a></p>
+    <div class="footer__links">
+      <a href="https://www.linkedin.com/in/gocharan/">LinkedIn</a>
+      <a href="https://github.com/5h4rk-lab">GitHub</a>
+      <a href="/writing/">Writing</a>
+    </div>
+    <p class="footer__meta">Go Charan Kilaru — Security Engineer · Delaware, USA</p>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js"></script>
+</body>
+</html>

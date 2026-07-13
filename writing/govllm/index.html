@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8DJJxFW8vN505eliIh+lSgPrsxBI8LYjuzcUYhM4Ddo=' 'sha256-NiwUcjGIFV/7EkCVL7j9bT/rl8+fpzqnzoewwWeQcUc='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding GoLLVM | Go Charan Kilaru</title>
+  <meta name="description" content="Basic Introduction gollvm.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="https://5h4rk.me/writing/govllm/">
+  <meta property="og:title" content="Understanding GoLLVM | Go Charan Kilaru">
+  <meta property="og:description" content="Basic Introduction gollvm.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://5h4rk.me/writing/govllm/">
+  <meta property="og:image" content="https://5h4rk.me/assets/img/hero-poster.jpg">
+  <meta property="og:site_name" content="Go Charan Kilaru">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // Resolve theme before first paint: stored choice wins, then OS preference.
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="nav__brand" href="/">Go Charan Kilaru</a>
+    <a class="nav__link" href="/projects/">Projects</a>
+    <a class="nav__link" href="/about/">About</a>
+    <a class="nav__link" href="/resume/">Resume</a>
+    <a class="nav__link" href="/writing/">Writing</a>
+    <a class="nav__cta" href="/contact/">Contact</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </nav>
+</div>
+
+<main>
+
+  <header class="hero" style="padding-bottom: 0;">
+    <div class="container">
+      <article class="post-header stack-16">
+        <p class="eyebrow">vm · <time datetime="2022-08-02">August 2, 2022</time></p>
+        <h1 style="font-size: var(--text-heading-lg); letter-spacing: var(--tracking-heading-lg);">Understanding GoLLVM</h1>
+        <p class="lead">Basic Introduction gollvm.</p>
+      </article>
+      <figure class="post-hero"><img src="/assets/img/blog/LLVM_logo.png" alt="Understanding GoLLVM"></figure>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+<h2 id="introduction">Introduction</h2>
+<p>Hey everyone I hope all are doing great recently at <a href="https://un-devs.github.io">undevs</a> My friend published an intresting article on <a href="https://un-devs.github.io/low-level-exploration/journey-to-understanding-llvm-ir/">LLVM-IR</a> which attracted me to reserch more on it and in that process I found this GOLLVM which is currently under developing stage but really an intresting thing to research on it and then I tought why not write an article to help you understand better and there are not much articles on it.</p>
+<p>So, In this Article I would love to keep as simple as possible to be understood by everyone, But before that I would request all of you to read <a href="https://un-devs.github.io/low-level-exploration/journey-to-understanding-llvm-ir/">https://un-devs.github.io/low-level-exploration/journey-to-understanding-llvm-ir/</a> So that understanding this Article would be easy.</p>
+<h2 id="what-is-gollvm">What is Gollvm???</h2>
+<p><img src="/assets/img/blog/gollvm-imgur.png" alt="Gollvm" /></p>
+<p>well, I would say gollvm is a less mature go compiler(among the 3 compilers gc,gccgo,gollvm) which uses the LLVM infrastructure. It incorporates “gofrontend” (a Go language front end written in C++ and shared with GCCGO), a bridge component (which translates from gofrontend IR to LLVM IR), and a driver that sends the resulting IR through the LLVM back end. this is a sub-project of <a href="https://llvm.org/">llvm</a>.now lets set up an environment to work on.</p>
+<h2 id="setting-up-environment">Setting up environment</h2>
+<p>For setting the work area at first i have reffered to the official repo of gollvm <a href="https://github.com/thanm/dragongo">https://github.com/thanm/dragongo</a> which was not helpfull for some reson so i cloned a diffrent repo and made slight changes to the repo. let me take you through step by step process.</p>
+<pre><code>mkdir work-space
+git clone https://github.com/llvm/llvm-project.git
+cd llvm-project/llvm/tools
+git clone https://github.com/thanm/dragongo
+cd dragongo/llvm-gofrontend
+git clone https://go.googlesource.com/gofrontend
+cd ../../../../../
+</code></pre>
+<p>with the help of the above steps we would be able to set up the environment now lets build the gollvm. As the gollvm is under development we dont have any pre build gollvm so we need to build it with the help of cmake and ninja.</p>
+<h2 id="building-gollvm">Building gollvm</h2>
+<p>before building this make sure you have updated version of cmake and ninja.as well as a C/C++ compiler (V10.0 or later for Clang, or V6.0 or later of GCC), and a working copy of ‘m4’. lets first create a build directory and keep it seperate from the llvm-tree.</p>
+<pre><code>cd work-space
+mkdir build-debug
+cd build-debug
+cmake -DCMAKE_BUILD_TYPE=Debug -DLLVM_USE_LINKER=gold -G Ninja ../llvm-project/llvm
+ninja gollvm</code></pre>
+<p>with this you would be able to build the gollvm now lets Installing gollvm</p>
+<h2 id="installing-gollvm">Installing gollvm</h2>
+<p>A gollvm installation will contain ‘llvm-goc’ (the compiler driver), the libgo standard Go libraries, and the standard Go tools (“go”, “vet”, “cgo”, etc).</p>
+<p>The installation directory for gollvm needs to be specified when invoking cmake prior to the build so lets create a directory and move on with installation</p>
+<pre><code>mkdir build.rel
+cd build.rel
+cmake -DCMAKE_INSTALL_PREFIX=/my/install/dir -DCMAKE_BUILD_TYPE=Release -DLLVM_USE_LINKER=gold -G Ninja ../llvm-project/llvm
+
+// Build all of gollvm
+ninja gollvm
+
+// Install gollvm to &quot;/my/install/dir&quot;
+ninja install-gollvm
+</code></pre>
+<p>now lets use the installed copy of gollvm to run a go program but before that we Programs build with the Gollvm Go compiler default to shared linkage, meaning that they need to pick up the Go runtime library via LD_LIBRARY_PATH: so lets first set the path and run it</p>
+<p><code>export LD_LIBRARY_PATH=/tmp/gollvm-install/lib64</code> <code>export PATH=/tmp/gollvm-install/bin:$PATH</code></p>
+<p>lets first write a simple go program</p>
+<pre class="go"><code>package main
+  
+import &quot;fmt&quot;
+
+func main() {
+  
+    fmt.Println(&quot;welcome to undev!&quot;)
+}
+</code></pre>
+<p>now lets try running this.</p>
+<pre><code>$ go run hello.go
+
+welcome to undev!
+</code></pre>
+<p>Vola we did this.</p>
+
+      </div>
+      <p style="margin-top: var(--spacing-48);"><a class="link-arrow" href="/writing/">Back to writing</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__statement">Looking for a security engineer who can review the code, attack the product, and automate the fix? <a href="mailto:kilaru.gocharan@gmail.com">kilaru.gocharan@gmail.com</a></p>
+    <div class="footer__links">
+      <a href="https://www.linkedin.com/in/gocharan/">LinkedIn</a>
+      <a href="https://github.com/5h4rk-lab">GitHub</a>
+      <a href="/writing/">Writing</a>
+    </div>
+    <p class="footer__meta">Go Charan Kilaru — Security Engineer · Delaware, USA</p>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js"></script>
+</body>
+</html>

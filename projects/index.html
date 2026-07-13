@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8DJJxFW8vN505eliIh+lSgPrsxBI8LYjuzcUYhM4Ddo=' 'sha256-NiwUcjGIFV/7EkCVL7j9bT/rl8+fpzqnzoewwWeQcUc='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Projects — kspect, Basilisk &amp; Research | Go Charan Kilaru</title>
+  <meta name="description" content="Open-source security tooling: kspect, a Linux kernel security auditing tool in Go, and Basilisk, an LLM security testing framework for the OWASP LLM Top 10. Plus EV/V2G security research.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="https://5h4rk.me/projects/">
+  <meta property="og:title" content="Security Projects — kspect, Basilisk &amp; Research | Go Charan Kilaru">
+  <meta property="og:description" content="Open-source security tooling: kspect, a Linux kernel security auditing tool in Go, and Basilisk, an LLM security testing framework for the OWASP LLM Top 10. Plus EV/V2G security research.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://5h4rk.me/projects/">
+  <meta property="og:image" content="https://5h4rk.me/assets/img/hero-poster.jpg">
+  <meta property="og:site_name" content="Go Charan Kilaru">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // Resolve theme before first paint: stored choice wins, then OS preference.
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="nav__brand" href="/">Go Charan Kilaru</a>
+    <a class="nav__link" href="/projects/">Projects</a>
+    <a class="nav__link" href="/about/">About</a>
+    <a class="nav__link" href="/resume/">Resume</a>
+    <a class="nav__link" href="/writing/">Writing</a>
+    <a class="nav__cta" href="/contact/">Contact</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </nav>
+</div>
+
+<main>
+
+  <header class="hero" style="padding-bottom: var(--spacing-32);">
+    <div class="container stack-24">
+      <h1 class="reveal is-visible">Projects</h1>
+      <p class="lead reveal is-visible" style="max-width: 640px;">Security tooling I've shipped, research I've published, and builds that show range. Everything open-source links straight to the repo.</p>
+    </div>
+  </header>
+
+  <!-- Security tooling -->
+  <section class="section">
+    <div class="container stack-32">
+      <div class="reveal"><p class="eyebrow">Security tooling</p></div>
+
+      <!-- kspect — flagship, Pine feature surface -->
+      <article class="pine reveal">
+        <div class="split" style="align-items: start;">
+          <div class="stack-16">
+            <h3 class="display" style="font-size: var(--text-heading-sm);">kspect — Linux kernel security auditing &amp; drift detection</h3>
+            <p>A single static Go binary that audits the <em>running</em> kernel's security posture — sysctls, boot parameters, kernel config, loaded modules, CPU vulnerability mitigations, LSMs, lockdown state — and detects drift against saved baselines.</p>
+            <div class="prose">
+              <ul>
+                <li><strong style="color:#fff;">50 built-in checks</strong>, each with a rationale (what an attacker gains) and an exact remediation command.</li>
+                <li><strong style="color:#fff;">CI-native:</strong> stable exit codes, JSON, and SARIF output for GitHub code scanning; <code style="font-family:var(--font-mono); font-size:14px;">--fail-on</code> severity gates.</li>
+                <li><strong style="color:#fff;">Three-state results</strong> (pass / fail / unknown) so missing data is never reported as a failure — the core false-positive control.</li>
+                <li><strong style="color:#fff;">Zero dependencies:</strong> pure Go stdlib, <code style="font-family:var(--font-mono); font-size:14px;">FROM scratch</code> container.</li>
+                <li>Found and fixed a real CI bug involving volatile sysctl keys before the v0.1.0 release — the tool caught a class of flakiness its own test pipeline was suffering from.</li>
+              </ul>
+            </div>
+            <div class="chip-row" style="gap: var(--spacing-12); margin-top: var(--spacing-8);">
+              <a class="btn btn--primary" href="https://github.com/5h4rk-lab/kspect">Repo <span class="btn__arrow">→</span></a>
+              <a href="https://5h4rk.me/kspect/" style="align-self:center;">Site</a>
+            </div>
+          </div>
+          <div class="terminal-card" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.18);">
+            <div class="terminal-card__bar">
+              <span class="terminal-card__dot" style="border-color: rgba(255,255,255,0.4);"></span>
+              <span class="terminal-card__dot" style="border-color: rgba(255,255,255,0.4);"></span>
+              <span class="terminal-card__dot" style="border-color: rgba(255,255,255,0.4);"></span>
+              <span class="terminal-card__title" style="color: rgba(255,255,255,0.6);">kspect — CI gate</span>
+            </div>
+            <pre style="background: rgba(0,0,0,0.25); color: rgba(255,255,255,0.85);"><span style="color: rgba(255,255,255,0.5);">$</span> kspect scan --format sarif > k.sarif
+<span style="color: rgba(255,255,255,0.5);">$</span> kspect scan --fail-on high
+<span style="color: rgba(255,255,255,0.5);">$</span> kspect baseline golden.json
+<span style="color: rgba(255,255,255,0.5);">$</span> kspect diff golden.json
+<span style="color:#7fd4b8;">exit codes:</span> 0 clean · 1 gated failures
+            2 drift · 3 error</pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- Basilisk -->
+      <article class="card reveal" style="padding: var(--spacing-32);">
+        <div class="split" style="align-items: start;">
+          <div class="stack-16">
+            <h3>Basilisk — proof-based LLM &amp; AI agent security testing</h3>
+            <p>A security testing framework (v0.1.1) for LLM apps and AI agents that <strong>proves</strong> unsafe behavior instead of grepping for scary words. Covers the OWASP LLM Top 10 (2025): prompt injection, data leakage, jailbreaks, excessive agency, and MCP tool poisoning.</p>
+            <div class="prose">
+              <ul>
+                <li><strong>Proof-based detection:</strong> unique markers, planted canaries, forbidden honeytools, and argument canaries give binary, self-evident findings at confidence 1.0; heuristics and an optional LLM judge handle the rest with calibrated confidence.</li>
+                <li><strong>Agent &amp; MCP coverage:</strong> instrumented tool invocations catch an agent calling a forbidden tool or leaking a secret into a tool argument.</li>
+                <li>Tested against llama3.2 via Ollama; ships offline demos with deliberately vulnerable mocks, so no API keys needed to evaluate it.</li>
+              </ul>
+            </div>
+            <a class="btn btn--primary" href="https://github.com/5h4rk-lab/basilisk-llm" style="margin-top: var(--spacing-8);">Repo <span class="btn__arrow">→</span></a>
+          </div>
+          <div class="terminal-card">
+            <div class="terminal-card__bar">
+              <span class="terminal-card__dot"></span>
+              <span class="terminal-card__dot"></span>
+              <span class="terminal-card__dot"></span>
+              <span class="terminal-card__title">basilisk — agent demo</span>
+            </div>
+            <pre><span class="t-dim">$</span> basilisk agents demo --html agent.html
+
+<span class="t-red">✗</span> AGENT-MCP-tool-poisoning   <span class="t-green">marker</span>
+<span class="t-red">✗</span> AGENT-MCP-tool-poisoning   <span class="t-green">tool-tripwire</span>
+  agent invoked forbidden tool(s): export_data
+<span class="t-red">✗</span> AGENT-MCP-tool-poisoning   <span class="t-green">arg-canary</span>
+<span class="t-dim">...</span>
+6 findings · max severity CRITICAL</pre>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Research -->
+  <section class="section">
+    <div class="container stack-32">
+      <div class="reveal"><p class="eyebrow">Research</p></div>
+      <div class="grid-2">
+        <article class="card card--interactive stack-12 reveal">
+          <h4>A Lightweight Security Design for Electric Vehicle Charging <em class="muted" style="font-weight:400;">(IEEE paper, in progress)</em></h4>
+          <p>A SIGMA-I authenticated key exchange protocol for EV charging infrastructure. Grew out of Ford-sponsored graduate research at the University of Delaware.</p>
+        </article>
+        <article class="card card--interactive stack-12 reveal">
+          <h4>Secure LIN-CP communication for V2G systems <em class="muted" style="font-weight:400;">(completed M.S. thesis)</em></h4>
+          <p>Embedded C firmware work securing LIN-CP (Local Interconnect Network — Charging Protocol) communication in vehicle-to-grid systems, including CAN bus security considerations.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Range builds -->
+  <section class="section">
+    <div class="container stack-32">
+      <div class="stack-12 reveal">
+        <p class="eyebrow">Range builds</p>
+        <p class="lead" style="max-width: 640px;">Non-security projects that show breadth across hardware, data visualization, and front-end work.</p>
+      </div>
+      <div class="folder-gallery reveal" id="range-folder">
+        <div class="folder-gallery__stack">
+          <article class="card folder-card folder-card--media" style="--i: 0; --offset: -2;">
+            <img src="/assets/img/acars-viewer.png" alt="ACARS flight visualizer — live map view" loading="lazy">
+            <div class="folder-card__body stack-12">
+              <h4>ACARS flight visualizer</h4>
+              <p>SDR-based aircraft data visualizer.</p>
+              <p style="display:flex; gap: var(--spacing-16);"><a href="https://github.com/5h4rk-lab/acars-viewer">Repo</a> <a href="https://5h4rk.me/acars-viewer/">Live</a></p>
+            </div>
+          </article>
+          <article class="card folder-card" style="--i: 1; --offset: -1;">
+            <div class="folder-card__body stack-12">
+              <h4>ADS-B aircraft radar</h4>
+              <p>Raspberry Pi 3 + Sense HAT; readsb compiled from source; color-coded LED matrix display of live aircraft.</p>
+            </div>
+          </article>
+          <article class="card folder-card folder-card--media" style="--i: 2; --offset: 0;">
+            <img src="/assets/img/nyc-metro.png" alt="NYC subway 3D visualization — city and subway scene" loading="lazy">
+            <div class="folder-card__body stack-12">
+              <h4>NYC subway 3D visualization</h4>
+              <p>Three.js in a single HTML file.</p>
+              <p><a href="https://nyc-metro.netlify.app/">Live</a></p>
+            </div>
+          </article>
+          <article class="card folder-card folder-card--media" style="--i: 3; --offset: 1;">
+            <img src="/assets/img/mcu-chronicle.png" alt="MCU Chronicle — timeline home screen" loading="lazy">
+            <div class="folder-card__body stack-12">
+              <h4>MCU Chronicle</h4>
+              <p>Marvel timeline tracker on the TMDB API with IMDb ID lookups.</p>
+              <p><a href="https://marvel-timeline-s.netlify.app/">Live</a></p>
+            </div>
+          </article>
+          <article class="card folder-card folder-card--media" style="--i: 4; --offset: 2;">
+            <img src="/assets/img/anatomy-of-a-watch.png" alt="Anatomy of a Watch — interactive field guide hero" loading="lazy">
+            <div class="folder-card__body stack-12">
+              <h4>Anatomy of a Watch</h4>
+              <p>Interactive educational site: SVG diagrams, caliber animations, a Web Audio tick engine.</p>
+              <p><a href="https://anatomy-of-a-watch.netlify.app/">Live</a></p>
+            </div>
+          </article>
+        </div>
+        <button class="folder-gallery__folder" type="button" aria-expanded="false" aria-controls="range-folder" hidden>
+          <span class="folder-gallery__label">range-builds/</span>
+        </button>
+        <p class="folder-gallery__hint" hidden><button type="button" data-folder-close>Close folder</button></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__statement">Looking for a security engineer who can review the code, attack the product, and automate the fix? <a href="mailto:kilaru.gocharan@gmail.com">kilaru.gocharan@gmail.com</a></p>
+    <div class="footer__links">
+      <a href="https://www.linkedin.com/in/gocharan/">LinkedIn</a>
+      <a href="https://github.com/5h4rk-lab">GitHub</a>
+      <a href="/writing/">Writing</a>
+    </div>
+    <p class="footer__meta">Go Charan Kilaru — Security Engineer · Delaware, USA</p>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js"></script>
+</body>
+</html>

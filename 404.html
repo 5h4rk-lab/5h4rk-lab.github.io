@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8DJJxFW8vN505eliIh+lSgPrsxBI8LYjuzcUYhM4Ddo=' 'sha256-NiwUcjGIFV/7EkCVL7j9bT/rl8+fpzqnzoewwWeQcUc='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Page Not Found | Go Charan Kilaru</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // Resolve theme before first paint: stored choice wins, then OS preference.
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="nav__brand" href="/">Go Charan Kilaru</a>
+    <a class="nav__link" href="/projects/">Projects</a>
+    <a class="nav__link" href="/about/">About</a>
+    <a class="nav__link" href="/resume/">Resume</a>
+    <a class="nav__link" href="/writing/">Writing</a>
+    <a class="nav__cta" href="/contact/">Contact</a>
+  </nav>
+</div>
+
+<main>
+  <section class="section">
+    <div class="container stack-24">
+      <div class="terminal-card" style="max-width: 640px;">
+        <div class="terminal-card__bar">
+          <span class="terminal-card__dot"></span>
+          <span class="terminal-card__dot"></span>
+          <span class="terminal-card__dot"></span>
+          <span class="terminal-card__title">404 — not found</span>
+        </div>
+        <!-- Static fallback (JS off) -->
+        <pre data-term-static><span class="t-dim">$</span> curl -I https://5h4rk.me/this-page
+<span class="t-red">HTTP/2 404</span>
+<span class="t-dim">hint:</span> the page moved, or never existed
+<span class="t-green">fix:</span>  start from <a href="/">the homepage</a> or browse <a href="/projects/">projects</a></pre>
+        <!-- Interactive shell (enabled by terminal.js) -->
+        <div data-terminal hidden>
+          <pre data-term-out role="log" aria-live="polite" aria-label="Terminal output" style="max-height: 260px; overflow-y: auto;"></pre>
+          <pre class="terminal-prompt" style="display: flex; gap: 6px; align-items: baseline; margin-top: -1px;"><span class="t-green">$</span><input data-term-input type="text" aria-label="Terminal command input" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex: 1; background: none; border: none; outline: none; font: inherit; color: inherit;"></pre>
+        </div>
+      </div>
+      <p class="lead">This page doesn't exist. Nothing was breached — just a broken link.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__statement">Looking for a security engineer? <a href="mailto:kilaru.gocharan@gmail.com">kilaru.gocharan@gmail.com</a></p>
+    <div class="footer__links">
+      <a href="https://www.linkedin.com/in/gocharan/">LinkedIn</a>
+      <a href="https://github.com/5h4rk-lab">GitHub</a>
+      <a href="/writing/">Writing</a>
+    </div>
+    <p class="footer__meta">Go Charan Kilaru — Security Engineer · Delaware, USA</p>
+  </div>
+</footer>
+
+<script src="/assets/js/terminal.js"></script>
+</body>
+</html>

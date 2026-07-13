@@ -1,0 +1,7 @@
+# If you found a security issue on this site, I genuinely want to hear it.
+# Yes, a security engineer's portfolio has a security.txt. Of course it does.
+
+Contact: mailto:kilaru.gocharan@gmail.com
+Expires: 2027-07-13T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://5h4rk.me/.well-known/security.txt
